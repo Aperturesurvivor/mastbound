@@ -35,6 +35,17 @@ if "$APP/Contents/Resources/mastboundctl" version | grep -qi test; then
   echo "refusing: this is a test build" >&2; exit 1
 fi
 
+# Check only executables and print only the file name if a path matches.
+for binary in "$APP/Contents/MacOS/Mastbound" "$APP/Contents/Resources/"{mastboundctl,mastboundd}; do
+  if LC_ALL=C /usr/bin/grep -aF -e "$ROOT_DIR/" -e "${HOME%/}/" "$binary" >/dev/null; then
+    echo "refusing: ${binary##*/} contains a local build path" >&2
+    exit 1
+  elif [[ $? -ne 1 ]]; then
+    echo "refusing: could not check ${binary##*/} for local build paths" >&2
+    exit 1
+  fi
+done
+
 sign() { /usr/bin/codesign --force --options runtime --timestamp --sign "$IDENTITY" "$@"; }
 sign --identifier com.josiahwilson.mastbound.ctl "$APP/Contents/Resources/mastboundctl"
 sign --identifier com.josiahwilson.mastbound.daemon "$APP/Contents/Resources/mastboundd"

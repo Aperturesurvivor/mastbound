@@ -16,7 +16,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 cli_flags=()
-app_flags=()
+# Omit the Mach-O debug map, which contains absolute build paths.
+app_flags=(-Xlinker -S)
 BUILD_DIR="$ROOT_DIR/.build/app"
 for argument in "$@"; do
   case "$argument" in

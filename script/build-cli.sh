@@ -9,7 +9,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-flags=()
+# Omit the Mach-O debug map, which contains absolute build paths.
+flags=(-Xlinker -S)
 OUTPUT_DIR="$ROOT_DIR/dist/mastbound"
 for argument in "$@"; do
   case "$argument" in
