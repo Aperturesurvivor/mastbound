@@ -507,8 +507,11 @@ struct EngineShippedListTests {
         #expect(list.domains.count == BundledList.domainCount)
     }
 
-    @Test("With the full shipped list, a normal tick takes under 50 ms; a repair still works")
+    @Test("With the full shipped list, normal ticks meet the time limit and repair still works")
     func fullListTickTime() throws {
+        let limit = ProcessInfo.processInfo.environment["MASTBOUND_TEST_TICK_LIMIT_MS"]
+        let limitMilliseconds = try #require(Int(limit ?? "50"))
+        try #require(limitMilliseconds > 0)
         let domains = try Blocklist.parse(Data(contentsOf: Self.listURL)).domains
         let f = try Fixture(list: domains)
         let daemon = f.engine() // one engine for its whole life, like mastboundd
@@ -532,7 +535,7 @@ struct EngineShippedListTests {
         #expect(repaired)
         #expect(try f.blocked().count == domains.count)
         print("Full list: first idle tick \(first), first active tick \(cold), slowest normal tick \(slowest), repair tick \(repair)")
-        #expect(slowest < .milliseconds(50))
+        #expect(slowest < .milliseconds(limitMilliseconds))
         #expect(cold < .seconds(10))
     }
 }

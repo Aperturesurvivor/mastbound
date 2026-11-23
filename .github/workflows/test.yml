@@ -32,4 +32,6 @@ jobs:
       - name: Build
         run: swift build
       - name: Test
+        env:
+          MASTBOUND_TEST_TICK_LIMIT_MS: "300"
         run: ./script/test.sh

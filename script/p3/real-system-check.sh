@@ -35,6 +35,7 @@ STATE_DIR="/Library/Application Support/Mastbound"
 PLIST="/Library/LaunchDaemons/$LABEL.plist"
 PHRASE="I want to end my commitment early"
 MARKER="# BEGIN MASTBOUND — MANAGED BLOCK"
+END_MARKER="# END MASTBOUND — MANAGED BLOCK"
 USER_BUILD="$BUILD"
 # The installer only copies from a root-owned folder (SECURITY.md rule 9), as
 # an app would after it stages its Resources folder. Stage both builds.
@@ -78,7 +79,38 @@ wait_until() { # wait_until <seconds> <command...>
   done
 }
 daemon_pid() { sudo launchctl print "system/$LABEL" 2>/dev/null | awk '/^\tpid = / {print $3}'; }
-section_lines() { grep -c -E $'^(0\\.0\\.0\\.0|::)\t' /etc/hosts || true; }
+section_lines() {
+  awk -F '\t' -v begin="$MARKER" -v end="$END_MARKER" '
+    $0 == begin { managed = 1; next }
+    $0 == end { managed = 0 }
+    managed && $0 == "# Forced SafeSearch" { safe = 1 }
+    managed && !safe && NF == 2 && ($1 == "0.0.0.0" || $1 == "::") { rows++ }
+    END { print rows + 0 }
+  ' /etc/hosts
+}
+safesearch_complete() {
+  awk -F '\t' -v begin="$MARKER" -v end="$END_MARKER" '
+    $0 == begin { managed = 1; next }
+    $0 == end { managed = 0 }
+    managed && $0 == "# Forced SafeSearch" { safe = 1; headers++; next }
+    managed && safe {
+      if (NF != 2 || $2 == "") invalid++
+      if ($1 == "::") v6[$2]++
+      else if ($1 == "216.239.38.120" || $1 == "150.171.28.16" || $1 == "52.149.247.1") {
+        v4[$2]++
+        provider[$1]++
+      } else invalid++
+    }
+    END {
+      for (name in v4) if (v4[name] != 1 || v6[name] != 1) invalid++
+      for (name in v6) if (v4[name] != 1) invalid++
+      printf "%d Google, %d Bing, %d DuckDuckGo IPv4 rows; one :: row required per name\n", \
+        provider["216.239.38.120"], provider["150.171.28.16"], provider["52.149.247.1"]
+      exit !(headers == 1 && !invalid && provider["216.239.38.120"] == 374 &&
+        provider["150.171.28.16"] == 2 && provider["52.149.247.1"] == 5)
+    }
+  ' /etc/hosts
+}
 has_section() { grep -qF "$MARKER" /etc/hosts; }
 no_section() { ! grep -qF "$MARKER" /etc/hosts; }
 hosts_sha() { /usr/bin/shasum -a 256 /etc/hosts | cut -c1-64; }
@@ -129,7 +161,8 @@ check S0 "install from a user-owned build folder is refused" refused_with "is no
 check S0a "nothing installed after the refusal" gone "$PLIST"
 check S1 "start installs and blocks" sudo "$CTL" start --minutes 30
 check S1a "daemon running under launchd" wait_until 20 daemon_running
-record S1b "hosts section has every domain (v4+v6)" "$(section_complete && echo PASS || echo FAIL)" "$(section_lines) of $EXPECTED_LINES lines"
+record S1b "hosts section has every blocked domain (v4+v6)" "$(section_complete && echo PASS || echo FAIL)" "$(section_lines) of $EXPECTED_LINES block rows"
+check S1b2 "hosts section has all 762 SafeSearch rows" safesearch_complete
 check S1c "DNS cache flushed: test domain resolves to 0.0.0.0 at once" resolves_blocked "$DOMAIN"
 check S1d "connection to the test domain fails" connection_fails "$DOMAIN"
 check S1d2 "curl reports the block, not a DNS failure" bash -c "curl -sS --max-time 5 -o /dev/null http://$DOMAIN/ 2>&1 | grep -qv 'Could not resolve'"
@@ -147,6 +180,7 @@ record S2 "hand edit removed the section" NOTE "$(section_lines) lines left"
 T_EDIT=$(date +%s)
 check S2a "daemon restores the section within 15 s" wait_until 15 has_section
 check S2b "restored section is complete" section_complete
+check S2c "restored SafeSearch rows are complete" safesearch_complete
 if ! has_section; then
   wait_until 120 has_section
   record S2x "diagnostic: seconds until the section came back" NOTE "$(( $(date +%s) - T_EDIT )) s; $(has_section && echo restored || echo 'not restored')"
