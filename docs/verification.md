@@ -351,3 +351,16 @@ VM `mastbound-release`, release build 0.1.2 (5b6b525), real 90-minute commitment
 Tests: 148 pass, 12 of them new SafeSearch tests (rows, resolver files,
 repair of edited rows and deleted files, the block wins over a redirect,
 removal at the end and at uninstall, bad addresses refused, default on).
+
+## Apple menu Sleep on a Mac mini — 2026-11-23
+
+Mastbound 0.1.2 was active on an Apple silicon Mac mini running macOS 27.0.
+After Apple menu Sleep, `pmset -g log` recorded entry into DarkWake at
+12:37:24 p.m. PST. It recorded a wake from Deep Idle at 4:41:44 p.m. and
+a return to DarkWake 30 seconds later.
+
+| Check | Result |
+| --- | --- |
+| `mastboundctl status` before and after the test | Active both times. The estimated end did not move. |
+| Time credited between the two status file updates | 16,640.55 s over 16,641 s of wall time. The Mac stayed in the same boot session. |
+| Full system sleep | Unverified. `pmset -g stats` reported zero system sleeps. A `caffeinate` process held a system sleep assertion. |
