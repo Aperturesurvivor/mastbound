@@ -15,16 +15,10 @@
   <rect x="100" y="100" width="824" height="824" rx="185" fill="#000" filter="url(#shadow)"/>
   <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
   <rect x="100.5" y="100.5" width="823" height="823" rx="184.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.06"/>
-  <!-- rope rings, back halves -->
-  <g fill="none" stroke="#4E8F7D" stroke-width="46" stroke-linecap="round">
-    <path d="M292 470 A220 74 0 0 1 732 470"/>
-    <path d="M292 590 A220 74 0 0 1 732 590"/>
-  </g>
-  <!-- mast -->
-  <rect x="482" y="210" width="60" height="604" rx="30" fill="#F2F2F3"/>
-  <!-- rope rings, front halves -->
-  <g fill="none" stroke="#7ED1B8" stroke-width="46" stroke-linecap="round">
-    <path d="M292 470 A220 74 0 0 0 732 470"/>
-    <path d="M292 590 A220 74 0 0 0 732 590"/>
-  </g>
+  <!-- mainsail -->
+  <path d="M540 250 L540 640 L724 640 Q672 420 540 250Z" fill="#7ED1B8"/>
+  <!-- jib -->
+  <path d="M486 310 L486 640 L330 640 Q392 450 486 310Z" fill="#4E8F7D"/>
+  <!-- hull -->
+  <path d="M286 680 L738 680 Q716 770 640 776 L384 776 Q308 770 286 680Z" fill="#F2F2F3"/>
 </svg>
