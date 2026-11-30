@@ -14,10 +14,11 @@ impossible to undo.** An administrator of a Mac can always remove it. Read
 
 ## Status
 
-Version 0.1.2. It needs macOS 14 or later.
+Version 0.1.3. It needs macOS 14 or later.
 
-New in 0.1.2: forced SafeSearch on Google, Bing and DuckDuckGo during a
-commitment, so their image results are filtered too.
+New in 0.1.3: a new app icon, a sailboat. 0.1.2 added forced SafeSearch on
+Google, Bing and DuckDuckGo during a commitment, so their image results are
+filtered too.
 
 Tested in a macOS VM (see [docs/verification.md](docs/verification.md)):
 restarts, power cuts, clock changes, VM suspend, the full early-end flow with
@@ -27,7 +28,7 @@ itself, VPNs, iCloud Private Relay, and Intel Macs.
 
 ## Install
 
-1. Download `Mastbound-0.1.1.dmg` from
+1. Download `Mastbound-0.1.3.dmg` from
    [Releases](https://github.com/Aperturesurvivor/mastbound/releases).
 2. Open it and drag Mastbound to Applications.
 3. Open Mastbound, choose a duration and click Start. macOS asks for an
