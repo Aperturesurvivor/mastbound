@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mastbound for Mac</title>
+<meta name="description" content="Mastbound is a free, open-source commitment blocker for the Mac. It blocks adult websites for a time you choose, from one day to one year.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E0F11">
+<meta property="og:title" content="Mastbound for Mac">
+<meta property="og:description" content="A free, open-source commitment blocker for the Mac. The block stays on until the time you chose is over.">
+<meta property="og:image" content="icon-256.png">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="icon-256.png">
+<style>
+  /* Tokens from Sources/MastboundApp/Theme.swift. Dark only, like the app. */
+  :root {
+    --bg: #0E0F11;
+    --surface: #17181B;
+    --raised: #1F2024;
+    --stroke: rgba(255, 255, 255, .08);
+    --stroke-strong: rgba(255, 255, 255, .16);
+    --text: #F2F2F3;
+    --text2: #8B8D93;
+    --text3: #5F6166;
+    --accent: #7ED1B8;
+    --accent-deep: #4E8F7D;
+    --warn: #EDBB6B;
+    --gutter: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  p { margin: 0; }
+  code, .mono {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+    font-size: .875em;
+  }
+  code { color: var(--text); overflow-wrap: anywhere; }
+
+  .wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 var(--gutter); }
+  @media (min-width: 720px) { :root { --gutter: 32px; } }
+
+  /* G2 shapes. Every rounded surface is drawn by script/shape.js as one
+     SVG path whose corners are cubic curves with both inner control points
+     on the corner: curvature is zero where each corner meets a straight
+     edge, so the outline is curvature-continuous (G2). No border-radius. */
+  .sq { position: relative; isolation: isolate; --fill: var(--surface); --line: var(--stroke); --lw: 1; }
+  .sq > svg.shape {
+    position: absolute; left: 0; top: 0; z-index: -1;
+    overflow: visible; pointer-events: none;
+  }
+  .sq > svg.shape path { fill: var(--fill); stroke: var(--line); stroke-width: var(--lw); transition: fill .12s ease-out; }
+
+  /* Header, like the app's window header. */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text2); font-weight: 600; font-size: 15px; }
+  .brand img { width: 28px; height: 28px; display: block; }
+  .top nav { display: flex; gap: 20px; font-size: 14px; }
+  .top nav a { color: var(--text2); text-decoration: none; }
+  .top nav a:hover { color: var(--text); }
+  @media (max-width: 520px) { .top nav .opt { display: none; } }
+
+  /* Hero. */
+  .hero { display: grid; gap: 40px; padding-block: 40px 72px; align-items: center; }
+  @media (min-width: 880px) { .hero { grid-template-columns: 1fr 400px; gap: 64px; padding-block: 72px 112px; } }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--text3); }
+  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.08; letter-spacing: -.5px; font-weight: 600; margin: 14px 0 0; text-wrap: balance; }
+  .lead { color: var(--text2); font-size: 17px; line-height: 1.6; margin-top: 18px; max-width: 34em; }
+  .lead strong { color: var(--text); font-weight: 600; }
+
+  /* Download card: the app window, at the app's own size. */
+  .window { --fill: var(--bg); --line: rgba(255, 255, 255, .09); padding: 28px; display: flex; flex-direction: column; min-height: 460px; }
+  .window::before {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: radial-gradient(60% 50% at 50% 0%, rgba(126, 209, 184, .07), transparent 70%);
+    pointer-events: none;
+  }
+  .window .head { display: flex; align-items: center; justify-content: space-between; }
+  .window .head b { color: var(--text2); font-weight: 600; font-size: 13px; }
+  .window .grow { flex: 1; min-height: 24px; }
+  .window .centre { text-align: center; }
+  .version {
+    font-size: 96px; line-height: 1; font-weight: 200; letter-spacing: -2px;
+    margin: 14px 0 8px; font-variant-numeric: tabular-nums;
+  }
+  .window .sub { color: var(--text2); font-size: 15px; }
+  .window .meta { color: var(--text2); font-size: 13px; margin-top: 10px; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; min-height: 48px; padding: 0 20px;
+    font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer;
+    border: 0; background: none; outline: none;
+  }
+  .btn.primary { --fill: var(--text); --line: transparent; color: var(--bg); }
+  .btn.primary:hover { --fill: #FFFFFF; }
+  .btn.primary:active { --fill: rgba(242, 242, 243, .8); }
+  .btn.secondary { --fill: var(--surface); --line: var(--stroke); color: var(--text); font-weight: 500; }
+  .btn.secondary:hover { --fill: var(--raised); }
+  .btn:focus-visible { --line: var(--accent); --lw: 2; }
+  .btn svg.glyph { width: 16px; height: 16px; flex: none; }
+  .foot-note { color: var(--text3); font-size: 12px; text-align: center; margin-top: 12px; }
+  .hash { color: var(--text3); font-size: 11px; text-align: center; margin-top: 6px; overflow-wrap: anywhere; min-height: 1em; }
+
+  .hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .hero-links .btn { width: auto; }
+
+  /* Duration scale: the app's slider, as a quiet picture of "1 day to 1 year". */
+  .scale { margin-top: 36px; max-width: 420px; }
+  .track { --fill: var(--raised); --line: transparent; height: 6px; margin: 12px 9px 0; }
+  .track .fillbar { position: absolute; left: 0; top: 0; height: 6px; width: 50%; isolation: isolate; --fill: var(--text); --line: transparent; }
+  .thumb { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+  .ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-top: 14px; font-weight: 500; }
+  .ticks .on { color: var(--text2); }
+
+  /* Sections: small-caps label on the left, content on the right. */
+  section.row { display: grid; gap: 14px; padding-block: 48px;
+    background: linear-gradient(var(--stroke), var(--stroke)) center top / calc(100% - 2 * var(--gutter)) 1px no-repeat; }
+  @media (min-width: 880px) { section.row { grid-template-columns: 220px 1fr; gap: 48px; padding-block: 64px; } }
+  section.row h2 { margin: 0; }
+  section.row > *, .hero > *, ol.steps li > *, ul.facts li > * { min-width: 0; }
+  .body { max-width: 640px; }
+  .body > p + p { margin-top: 14px; }
+  .body p { color: var(--text2); }
+  .body p strong { color: var(--text); font-weight: 600; }
+
+  .specs { display: grid; gap: 10px; }
+  @media (min-width: 600px) { .specs { grid-template-columns: 1fr 1fr; } }
+  .spec { padding: 18px 20px; }
+  .spec .k { font-size: 13px; color: var(--text3); }
+  .spec .v { font-size: 17px; font-weight: 600; margin-top: 2px; }
+  .spec .d { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ol.steps li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: 18px 20px; }
+  ol.steps .n { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 15px; }
+  ol.steps p { color: var(--text2); }
+  ol.steps p strong { color: var(--text); font-weight: 600; }
+  ol.steps p + p { margin-top: 6px; }
+
+  .note { --fill: rgba(126, 209, 184, .05); --line: rgba(126, 209, 184, .22); padding: 18px 20px; margin-top: 14px; }
+  .note .t { color: var(--accent); font-weight: 600; font-size: 14px; }
+  .note p { color: var(--text2); font-size: 15px; margin-top: 6px; }
+
+  ul.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+  ul.facts li { display: grid; grid-template-columns: 14px 1fr; gap: 14px; }
+  ul.facts .dot { width: 6px; height: 6px; margin-top: 10px; }
+  ul.facts .dot circle { fill: var(--accent); }
+  ul.facts.limits .dot circle { fill: var(--text3); }
+  ul.facts b { display: block; color: var(--text); font-weight: 600; }
+  ul.facts span { color: var(--text2); }
+
+  .pre { padding: 14px 16px; margin-top: 14px; --fill: var(--surface); overflow-x: auto; }
+  .pre code { font-size: 13px; white-space: pre; overflow-wrap: normal; color: var(--text); }
+
+  .support { display: grid; gap: 10px; }
+  @media (min-width: 600px) { .support { grid-template-columns: 1fr 1fr; } }
+  .support a { display: block; padding: 18px 20px; text-decoration: none; }
+  .support a:hover { --fill: var(--raised); }
+  .support a:focus-visible { outline: none; --line: var(--accent); --lw: 2; }
+  .support .v { font-weight: 600; }
+  .support .d { color: var(--text2); font-size: 14px; margin-top: 2px; }
+
+  footer { border-top: 1px solid var(--stroke); padding: 32px 0 48px; color: var(--text3); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+  footer a { color: var(--text2); }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="./"><img src="icon-256.png" alt="" width="28" height="28">Mastbound</a>
+  <nav>
+    <a class="opt" href="#install">Install</a>
+    <a class="opt" href="#how">How it works</a>
+    <a href="https://github.com/Aperturesurvivor/mastbound">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <div class="label">For Mac · Free and open source</div>
+      <h1>Block adult sites on your Mac, for as long as you choose.</h1>
+      <p class="lead">
+        Mastbound blocks a list of adult websites for a time you set, from one day to one year.
+        The block stays on if you quit or delete the app, or restart the Mac.
+        Ending early is slow on purpose: more than an hour of steps, then 72 more hours of block.
+        <strong>Mastbound makes the block hard to undo on impulse. It cannot make it impossible:</strong>
+        an administrator of the Mac can always remove it.
+      </p>
+      <div class="scale" aria-hidden="true">
+        <div class="label">Duration</div>
+        <div class="track sq" data-r="3">
+          <div class="fillbar sq" data-r="3"></div>
+          <svg class="thumb" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10.5" fill="#F2F2F3"/></svg>
+        </div>
+        <div class="ticks"><span class="on">1d</span><span class="on">1w</span><span class="on">1m</span><span>3m</span><span>6m</span><span>1y</span></div>
+      </div>
+    </div>
+
+    <div class="window sq" data-r="14" id="download">
+      <div class="head"><b>Mastbound</b><span class="label">macOS 14+</span></div>
+      <div class="grow"></div>
+      <div class="centre">
+        <div class="label">Latest version</div>
+        <div class="version" id="dl-version">–</div>
+        <div class="sub">Signed and notarized by Apple</div>
+        <div class="meta" id="dl-meta">Disk image from GitHub Releases</div>
+      </div>
+      <div class="grow"></div>
+      <a class="btn primary sq" data-r="12" id="dl-button" href="https://github.com/Aperturesurvivor/mastbound/releases/latest">
+        <svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>
+        <span id="dl-label">Download for Mac</span>
+      </a>
+      <p class="foot-note">Apple silicon · Asks for your Mac password once.</p>
+      <p class="hash mono" id="dl-hash"></p>
+    </div>
+  </div>
+
+  <section class="wrap row" id="what">
+    <h2 class="label">What it is</h2>
+    <div class="body">
+      <p>
+        Mastbound is a <strong>commitment blocker</strong>, not a filter you switch on and off.
+        You pick a duration once. A small background service then keeps the block in place on this Mac
+        until that time is over. Everything happens locally: there is no account, no server and no tracking.
+        The source is on <a href="https://github.com/Aperturesurvivor/mastbound">GitHub</a> under the MIT license.
+      </p>
+      <p>
+        Mastbound is new. It was tested on restarts, power cuts, clock changes and the full early-end flow;
+        <a href="https://github.com/Aperturesurvivor/mastbound/blob/main/docs/verification.md">see what was tested and what was not</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap row" id="requirements">
+    <h2 class="label">Requirements</h2>
+    <div class="specs">
+      <div class="spec sq" data-r="12"><div class="k">macOS</div><div class="v">14 Sonoma or later</div></div>
+      <div class="spec sq" data-r="12"><div class="k">Mac</div><div class="v">Apple silicon</div><div class="d">Intel Macs are not supported.</div></div>
+      <div class="spec sq" data-r="12"><div class="k">Access</div><div class="v">Administrator password</div><div class="d">Needed once, to install the background service.</div></div>
+      <div class="spec sq" data-r="12"><div class="k">Download</div><div class="v">About 2 MB</div><div class="d">One disk image. No other software.</div></div>
+    </div>
+  </section>
+
+  <section class="wrap row" id="install">
+    <h2 class="label">Install</h2>
+    <div class="body">
+      <ol class="steps">
+        <li class="sq" data-r="12"><span class="n">1</span><div><p><strong><a href="#download">Download</a> the disk image</strong> (<code id="dl-file">Mastbound-x.y.z.dmg</code>).</p></div></li>
+        <li class="sq" data-r="12"><span class="n">2</span><div><p><strong>Open it and drag Mastbound to Applications.</strong></p></div></li>
+        <li class="sq" data-r="12"><span class="n">3</span><div>
+          <p><strong>Open Mastbound from Applications.</strong></p>
+          <p>The first time, macOS asks if you are sure you want to open an app downloaded from the internet. Click Open.</p>
+        </div></li>
+        <li class="sq" data-r="12"><span class="n">4</span><div>
+          <p><strong>Choose a duration and click Start.</strong></p>
+          <p>macOS asks for an administrator password to install the background service.</p>
+        </div></li>
+        <li class="sq" data-r="12"><span class="n">5</span><div>
+          <p><strong>Leave “mastboundd” on.</strong></p>
+          <p>macOS lists it in System Settings → General → Login Items &amp; Extensions. If it is off, the block stays, but the commitment cannot end until it is on again.</p>
+        </div></li>
+      </ol>
+      <div class="note sq" data-r="12">
+        <div class="t">About Gatekeeper</div>
+        <p>
+          Mastbound is signed with a Developer ID and notarized by Apple, so Gatekeeper checks it before it opens.
+          If macOS says it cannot check Mastbound for malicious software, do not go around the warning.
+          Download the disk image again from this page and compare its SHA-256 with the one on the
+          <a href="https://github.com/Aperturesurvivor/mastbound/releases/latest">release page</a>:
+        </p>
+        <div class="pre sq" data-r="8"><code id="dl-shasum">shasum -a 256 ~/Downloads/Mastbound-*.dmg</code></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap row" id="how">
+    <h2 class="label">How it works</h2>
+    <div class="body">
+      <ul class="facts">
+        <li><svg class="dot" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3"/></svg><div>
+          <b>A root service keeps the block in place.</b>
+          <span><code>mastboundd</code> runs under <code>launchd</code>. Every 5 seconds it makes one marked section of <code>/etc/hosts</code> match the commitment. If someone edits that section, it puts it back. Deleting the app does not stop it.</span>
+        </div></li>
+        <li><svg class="dot" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3"/></svg><div>
+          <b>Safari gets resolver files too.</b>
+          <span>Safari can find a site's real address through DNS “HTTPS” records, which <code>/etc/hosts</code> cannot answer. Mastbound adds files in <code>/etc/resolver</code> for the 4,000 most visited sites on its list. Other, rarely visited listed sites can still load in Safari.</span>
+        </div></li>
+        <li><svg class="dot" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3"/></svg><div>
+          <b>Forced SafeSearch during a commitment.</b>
+          <span>Google, Bing and DuckDuckGo always use their strict SafeSearch, images included. It filters most explicit results, not all. Other search sites are not filtered.</span>
+        </div></li>
+        <li><svg class="dot" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3"/></svg><div>
+          <b>Clock changes do not shorten it.</b>
+          <span>Time is counted with the Mac's monotonic clock. Any error keeps the block on. At the end, the service removes the block by itself.</span>
+        </div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap row" id="limits">
+    <h2 class="label">What it cannot do</h2>
+    <div class="body">
+      <ul class="facts limits">
+        <li><svg class="dot" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3"/></svg><div>
+          <span>An administrator can stop the service and edit <code>/etc/hosts</code> by hand at any time.</span>
+        </div></li>
+        <li><svg class="dot" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3"/></svg><div>
+          <span>It blocks exact site names from its list only. Sites not on the list, IP addresses, VPNs, proxies, Tor and remote desktops are not blocked. No list finds every adult site.</span>
+        </div></li>
+        <li><svg class="dot" viewBox="0 0 6 6" aria-hidden="true"><circle cx="3" cy="3" r="3"/></svg><div>
+          <span>It works on this Mac only. It does not work on iPhone or iPad.</span>
+        </div></li>
+      </ul>
+      <p style="margin-top:18px"><a href="https://github.com/Aperturesurvivor/mastbound#what-mastbound-cannot-do">Read the full list</a> before you start a commitment.</p>
+    </div>
+  </section>
+
+  <section class="wrap row" id="remove">
+    <h2 class="label">Remove</h2>
+    <div class="body">
+      <p>When no commitment is active, run this in Terminal, then move Mastbound to the Trash. Deleting the app alone does not remove the service.</p>
+      <div class="pre sq" data-r="8"><code>sudo /Library/PrivilegedHelperTools/Mastbound/mastboundctl uninstall</code></div>
+    </div>
+  </section>
+
+  <section class="wrap row" id="support">
+    <h2 class="label">Support</h2>
+    <div class="support">
+      <a class="sq" data-r="12" href="https://github.com/Aperturesurvivor/mastbound/issues">
+        <div class="v">Report a problem</div>
+        <div class="d">A bug, or a site blocked by mistake. Open an issue on GitHub.</div>
+      </a>
+      <a class="sq" data-r="12" href="https://github.com/Aperturesurvivor/mastbound/security/advisories/new">
+        <div class="v">Report a security issue</div>
+        <div class="d">Privately, through a GitHub security advisory.</div>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Mastbound · MIT license · Not affiliated with Apple</span>
+    <span><a href="https://github.com/Aperturesurvivor/mastbound">Source</a> · <a href="https://github.com/Aperturesurvivor/mastbound/releases">All releases</a></span>
+  </div>
+</footer>
+
+<script>
+/* G2 outline: straight edges joined by cubic corners whose two inner
+   control points sit on the corner. Curvature is zero at each join, the
+   same as the straight edge, so curvature is continuous all round.
+   L = 2.34 r gives the same visual inset at 45 degrees as a circular arc
+   of radius r. */
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function outline(w, h, r, inset) {
+    var a = inset, b = inset, c = w - inset, d = h - inset;
+    var L = Math.min(r * 2.34, (c - a) / 2, (d - b) / 2);
+    return "M" + (a + L) + " " + b + "H" + (c - L) +
+      "C" + c + " " + b + " " + c + " " + b + " " + c + " " + (b + L) +
+      "V" + (d - L) +
+      "C" + c + " " + d + " " + c + " " + d + " " + (c - L) + " " + d +
+      "H" + (a + L) +
+      "C" + a + " " + d + " " + a + " " + d + " " + a + " " + (d - L) +
+      "V" + (b + L) +
+      "C" + a + " " + b + " " + a + " " + b + " " + (a + L) + " " + b + "Z";
+  }
+  function paint(el) {
+    var svg = el.__shape;
+    if (!svg) {
+      svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "shape");
+      svg.setAttribute("aria-hidden", "true");
+      svg.appendChild(document.createElementNS(NS, "path"));
+      el.insertBefore(svg, el.firstChild);
+      el.__shape = svg;
+    }
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) return;
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    var lw = parseFloat(getComputedStyle(el).getPropertyValue("--lw")) || 1;
+    svg.firstChild.setAttribute("d", outline(w, h, +el.dataset.r || 12, lw / 2));
+  }
+  var els = document.querySelectorAll(".sq");
+  var ro = "ResizeObserver" in window ? new ResizeObserver(function (es) { es.forEach(function (e) { paint(e.target); }); }) : null;
+  els.forEach(function (el) { paint(el); if (ro) ro.observe(el); });
+  if (!ro) window.addEventListener("resize", function () { els.forEach(paint); });
+  /* Focus rings change the stroke width; repaint so the inset stays exact. */
+  document.addEventListener("focusin", function (e) { if (e.target.classList.contains("sq")) paint(e.target); });
+  document.addEventListener("focusout", function (e) { if (e.target.classList.contains("sq")) paint(e.target); });
+  window.__paintShapes = function () { els.forEach(paint); };
+})();
+
+/* Latest release. The button already points to releases/latest, which
+   never goes stale. When the GitHub API answers, point it straight at the
+   .dmg asset of the latest release and show its version, size and hash. */
+(function () {
+  var api = "https://api.github.com/repos/Aperturesurvivor/mastbound/releases/latest";
+  fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rel) {
+      var dmg = (rel.assets || []).filter(function (a) { return /\.dmg$/i.test(a.name); })[0];
+      if (!dmg) return;
+      var version = String(rel.tag_name || "").replace(/^v/, "");
+      var mb = (dmg.size / 1e6).toFixed(1);
+      document.getElementById("dl-button").href = dmg.browser_download_url;
+      document.getElementById("dl-version").textContent = version;
+      document.getElementById("dl-meta").textContent = dmg.name + " · " + mb + " MB";
+      document.getElementById("dl-file").textContent = dmg.name;
+      document.getElementById("dl-shasum").textContent = "shasum -a 256 ~/Downloads/" + dmg.name;
+      if (dmg.digest && /^sha256:/.test(dmg.digest)) {
+        document.getElementById("dl-hash").textContent = "SHA-256 " + dmg.digest.slice(7);
+      }
+      if (window.__paintShapes) window.__paintShapes();
+    })
+    .catch(function () { /* Keep the releases/latest link. */ });
+})();
+</script>
+</body>
+</html>
