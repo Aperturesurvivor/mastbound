@@ -14,11 +14,14 @@ impossible to undo.** An administrator of a Mac can always remove it. Read
 
 ## Status
 
-Version 0.1.3. It needs macOS 14 or later.
+Latest release: 0.1.2. It needs macOS 14 or later.
 
-New in 0.1.3: a new app icon, a sailboat. 0.1.2 added forced SafeSearch on
-Google, Bing and DuckDuckGo during a commitment, so their image results are
-filtered too.
+0.1.2 added forced SafeSearch on Google, Bing and DuckDuckGo during a
+commitment, so their image results are filtered too.
+
+0.1.3 is pending. It adds a new app icon, a sailboat. The source on `main`
+already has it, but there is no 0.1.3 download until Apple notarizes that
+build.
 
 Tested in a macOS VM (see [docs/verification.md](docs/verification.md)):
 restarts, power cuts, clock changes, VM suspend, the full early-end flow with
@@ -28,8 +31,8 @@ itself, VPNs, iCloud Private Relay, and Intel Macs.
 
 ## Install
 
-1. Download `Mastbound-0.1.3.dmg` from
-   [Releases](https://github.com/Aperturesurvivor/mastbound/releases).
+1. Download `Mastbound-0.1.2.dmg` from the
+   [0.1.2 release](https://github.com/Aperturesurvivor/mastbound/releases/tag/v0.1.2).
 2. Open it and drag Mastbound to Applications.
 3. Open Mastbound, choose a duration and click Start. macOS asks for an
    administrator password to install the background service.
