@@ -19,12 +19,12 @@ enum AdminCommandError: LocalizedError {
 ///
 /// `start` first copies the helper files into a new root-owned folder under
 /// `/private/var/db`, because `mastboundctl install` refuses a source folder
-/// that other users can write (SECURITY.md rule 9). `extend` uses the tool
+/// that other users can write (SECURITY.md rule 11). `extend` uses the tool
 /// that is already installed in `/Library/PrivilegedHelperTools/Mastbound`.
 ///
 /// Known limit: root copies from the app bundle, so software that can write
-/// the app bundle before the prompt could swap the helper. Code signing (P5)
-/// is the planned fix.
+/// the app bundle before the prompt could swap the helper. Releases are signed
+/// and notarized, but this copy does not check the signature.
 struct AdminRunner: CommandRunner {
     let resources: URL
 

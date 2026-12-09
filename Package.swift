@@ -15,7 +15,7 @@ let package = Package(
         .executableTarget(name: "mastboundd", dependencies: ["MastboundCore"]),
         .executableTarget(name: "mastboundctl", dependencies: ["MastboundCore"]),
         .executableTarget(name: "make-list", dependencies: ["MastboundCore"]),
-        // Draft UI for Josiah's review (P6). Not shipped.
+        // The Mastbound app. script/build-app.sh builds it; script/release.sh ships it in the DMG.
         .executableTarget(name: "MastboundApp", dependencies: ["MastboundCore"]),
         .testTarget(name: "MastboundCoreTests", dependencies: ["MastboundCore"]),
         .testTarget(name: "MastboundIntegrationTests", dependencies: ["MastboundCore"]),
