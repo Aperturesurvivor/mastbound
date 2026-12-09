@@ -8,7 +8,7 @@ on:
     paths-ignore: ["**.md", "Assets/**"]
   workflow_dispatch:
 
-# The repo is private, so macOS minutes are limited. Cancel older runs.
+# macOS minutes are limited. Cancel older runs.
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
