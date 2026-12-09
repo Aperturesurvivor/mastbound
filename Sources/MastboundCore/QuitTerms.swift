@@ -19,12 +19,6 @@ public enum QuitTerms {
         "I am ignoring the person who set this up: me.",
     ]
 
-    /// "3 days", "1 day".
-    public static func daysText(remainingSeconds: Double) -> String {
-        let days = Int(remainingSeconds / 86_400)
-        return days == 1 ? "1 day" : "\(days) days"
-    }
-
     /// "72 hours" (or "2 minutes" in a test build).
     public static var delayText: String {
         Policy.recoveryDelaySeconds >= 3_600
